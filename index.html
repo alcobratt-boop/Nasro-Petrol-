@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الفواتير</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            background-color: #f4f7fc;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3e50;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-group {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .button-group button {
+            background-color: #007bff;
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-group button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        .button-group button:active {
+            background-color: #003f75;
+            transform: translateY(2px);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            font-size: 18px;
+        }
+        .form-group input {
+            padding: 8px;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .section {
+            display: none;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .total {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+        footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .delivery-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .note {
+            font-size: 14px;
+            color: #555;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>إدارة الفواتير</h1>
+
+    <div class="container">
+        <div style="text-align:center; margin-bottom: 20px;">
+            <strong>من تطوير راشد المعمري لتواصل 97744772</strong>
+        </div>
+
+        <div class="button-group">
+            <button onclick="showSection('deliveryWork')">تعبئة البترول وقت العمل كمندوب توصيل</button>
+        </div>
+
+        <!-- قسم تعبئة البترول وقت العمل كمندوب توصيل -->
+        <div id="deliveryWork-section" class="section delivery-section">
+            <h3>إدارة مصروفات المندوب وقت العمل</h3>
+
+            <div class="form-group">
+                <label for="delivery-amount">المبلغ المدفوع (ريال عماني)</label>
+                <input type="number" id="delivery-amount" placeholder="أدخل المبلغ المدفوع" />
+            </div>
+
+            <button onclick="addDelivery()">إضافة مصروفات</button>
+
+            <div class="total" id="total-delivery">إجمالي المصروفات: 0.00 ريال عماني</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>المبلغ المدفوع (ريال عماني)</th>
+                        <th>التعديل / الحذف</th>
+                    </tr>
+                </thead>
+                <tbody id="delivery-table-body">
+                    <!-- سجلات مصروفات المندوب ستظهر هنا -->
+                </tbody>
+            </table>
+
+            <div class="note">
+                سيتم حساب الإجمالي كل 10 أيام في هذا القسم بعد الساعة 12 بليل بدقيقة واحدة.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>من تطوير راشد المعمري لتواصل 97744772</strong></p>
+    </footer>
+
+    <script>
+        let deliveryOrders = [];
+
+        function showSection(section) {
+            if (section === 'deliveryWork') {
+                document.getElementById('deliveryWork-section').style.display = 'block';
+            }
+        }
+
+        // إضافة مصروفات المندوب
+        function addDelivery() {
+            const amount = parseFloat(document.getElementById("delivery-amount").value);
+
+            if (isNaN(amount) || amount <= 0) {
+                alert("يرجى إدخال قيمة المبلغ المدفوع بشكل صحيح.");
+                return;
+            }
+
+            const dateTime = new Date().toLocaleString();  // تاريخ ووقت الفاتورة
+
+            const expense = {
+                dateTime,
+                amount
+            };
+
+            deliveryOrders.push(expense);
+            localStorage.setItem('deliveryOrders', JSON.stringify(deliveryOrders));
+            updateExpenseTable();
+            updateTotalSpent();
+        }
+
+        // دالة لتحديث جدول مصروفات المندوب
+        function updateExpenseTable() {
+            const tableBody = document.getElementById("delivery-table-body");
+            const totalSpentContainer = document.getElementById("total-delivery");
+
+            tableBody.innerHTML = "";
+
+            let totalSpent = 0;
+            deliveryOrders.forEach((expense, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${expense.dateTime}</td>
+                    <td>${expense.amount.toFixed(2)}</td>
+                    <td>
+                        <button onclick="editExpense(${index})">تعديل</button>
+                        <button onclick="deleteExpense(${index})">حذف</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+                totalSpent += expense.amount;
+            });
+
+            totalSpentContainer.innerText = `إجمالي المصروفات: ${totalSpent.toFixed(2)} ريال عماني`;
+        }
+
+        // دالة لحساب إجمالي المصروفات
+        function updateTotalSpent() {
+            const totalSpent = deliveryOrders.reduce((sum, expense) => sum + expense.amount, 0);
+            document.getElementById("total-delivery").innerText = `إجمالي المصروفات: ${totalSpent.toFixed(2)} ريال عماني`;
+        }
+
+        // دالة لتعديل مصروفات المندوب
+        function editExpense(index) {
+            const expense = deliveryOrders[index];
+            document.getElementById("delivery-amount").value = expense.amount;
+
+            deliveryOrders.splice(index, 1);
+            localStorage.setItem('deliveryOrders', JSON.stringify(deliveryOrders));
+
+            updateExpenseTable();
+            updateTotalSpent();
+        }
+
+        // دالة لحذف مصروفات المندوب
+        function deleteExpense(index) {
+            deliveryOrders.splice(index, 1);
+
+            localStorage.setItem('deliveryOrders', JSON.stringify(deliveryOrders));
+
+            updateExpenseTable();
+            updateTotalSpent();
+        }
+
+        window.onload = function() {
+            const savedDeliveryOrders = localStorage.getItem('deliveryOrders');
+            if (savedDeliveryOrders) {
+                deliveryOrders = JSON.parse(savedDeliveryOrders);
+                updateExpenseTable();
+                updateTotalSpent();
+            }
+
+            // حساب الإجمالي كل 10 أيام عند الساعة 12 منتصف الليل
+            setInterval(() => {
+                const currentTime = new Date();
+                const hours = currentTime.getHours();
+                const minutes = currentTime.getMinutes();
+
+                if (hours === 0 && minutes === 1) {
+                    // قم بحساب الإجمالي هنا
+                    console.log("حساب الإجمالي بعد 10 أيام");
+                }
+            }, 60000);  // تحديث كل دقيقة
+        };
+    </script>
+
+</body>
+</html>
